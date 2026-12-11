@@ -16,8 +16,8 @@ jobs:
       - name: Set API keys and build APK
         run: |
           sed -i 's/-XX:MaxPermSize=[^ ]*//g' gradle.properties
-          sed -i 's/public static int APP_ID = .*/public static int APP_ID = 4;/' TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
-          sed -i 's/public static String APP_HASH = .*/public static String APP_HASH = "014b35b6184100b085b0d0572f9b5103";/' TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+          printf "APP_ID = 4\nAPP_HASH = 014b35b6184100b085b0d0572f9b5103\n" > API_KEYS
+          sed -i 's/>Telegram FOSS</>Cart3rGram</g; s/>Telegram</>Cart3rGram</g' TMessagesProj/src/main/res/values*/strings.xml
           chmod +x gradlew
           ./gradlew assembleFossDebug --no-daemon || ./gradlew assembleAfatDebug --no-daemon
 
@@ -25,3 +25,4 @@ jobs:
         with:
           name: custom-telegram-apk
           path: TMessagesProj/build/outputs/apk/**/debug/*.apk
+
