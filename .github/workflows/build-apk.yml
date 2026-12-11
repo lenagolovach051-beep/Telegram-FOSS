@@ -13,16 +13,22 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set API keys and build APK
+      - name: Build native libs and APK
         run: |
           sed -i 's/-XX:MaxPermSize=[^ ]*//g' gradle.properties
           printf "APP_ID = 4\nAPP_HASH = 014b35b6184100b085b0d0572f9b5103\n" > API_KEYS
           sed -i 's/>Telegram FOSS</>Cart3rGram</g; s/>Telegram</>Cart3rGram</g' TMessagesProj/src/main/res/values*/strings.xml
+          export ANDROID_NDK_HOME=$(ls -d $ANDROID_HOME/ndk/* | tail -n 1)
+          export NDK=$ANDROID_NDK_HOME
+          cd TMessagesProj/jni
+          chmod +x *.sh
+          ./build_ffmpeg_clang.sh
+          ./build_boringssl.sh
+          cd ../..
           chmod +x gradlew
-          ./gradlew assembleFossDebug --no-daemon || ./gradlew assembleAfatDebug --no-daemon
+          ./gradlew assembleFossDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: custom-telegram-apk
           path: TMessagesProj/build/outputs/apk/**/debug/*.apk
-
