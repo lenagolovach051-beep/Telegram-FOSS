@@ -1,0 +1,26 @@
+name: Build Telegram APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set API keys and build APK
+        run: |
+          sed -i 's/public static int APP_ID = .*/public static int APP_ID = 4;/' TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+          sed -i 's/public static String APP_HASH = .*/public static String APP_HASH = "014b35b6184100b085b0d0572f9b5103";/' TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+          chmod +x gradlew
+          ./gradlew assembleAfatRelease --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: custom-telegram-apk
+          path: TMessagesProj/build/outputs/apk/afat/release/*.apk
